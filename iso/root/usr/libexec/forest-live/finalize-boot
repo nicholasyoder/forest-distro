@@ -1,0 +1,28 @@
+#!/bin/bash
+# Run by Calamares in the target chroot, after grubcfg and before bootloader.
+# kernel-install would otherwise copy the live system's /proc/cmdline into the boot entry.
+set -euxo pipefail
+. /etc/default/grub
+root="root=UUID=$(findmnt -no UUID /)"
+subvol=$(findmnt -no FSROOT /)
+[ "$subvol" = / ] || root+=" rootflags=subvol=${subvol#/}"
+mkdir -p /etc/kernel
+echo "$root ro ${GRUB_CMDLINE_LINUX:-} ${GRUB_CMDLINE_LINUX_DEFAULT:-}" > /etc/kernel/cmdline
+rm -f /boot/loader/entries/*.conf
+for dir in /usr/lib/modules/*/; do
+	kver=$(basename "$dir")
+	[ -f "$dir/vmlinuz" ] && kernel-install add "$kver" "$dir/vmlinuz"
+done
+
+# KIWI leaves /boot/efi empty, and Calamares' own sb-shim setup is broken on Fedora 45 (bad
+# efibootmgr arguments, mkconfig on the ESP), so UEFI boot is set up here. BIOS stays with Calamares.
+if [ -d /sys/firmware/efi ]; then
+	for efi in /usr/lib/efi/{shim,grub2}/*/EFI; do
+		cp -r "$efi" /boot/efi/
+	done
+	gen_grub_cfgstub /boot/grub2 /boot/efi/EFI/fedora
+	esp=$(findmnt -no SOURCE /boot/efi)
+	# Not fatal: without the entry, firmware still finds EFI/BOOT, whose fallback recreates it.
+	efibootmgr -c -L Forest -d "/dev/$(lsblk -ndo PKNAME "$esp")" -p "$(lsblk -ndo PARTN "$esp")" \
+		-l '\EFI\fedora\shimx64.efi' || :
+fi

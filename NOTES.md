@@ -47,13 +47,18 @@ Local git repo, no remote yet.
 
 - Branding: `/usr/share/calamares/branding/<name>/` (`branding.desc`, `stylesheet.qss`, QML
   slideshow); some pages have QML variants (`welcomeq`, `usersq`, ...). Pages/order in `settings.conf`.
-- We own and must test the Fedora-specific config: bootloader, Btrfs layout, encryption, Secure Boot
-  (Fedora's signed shim/grub expects `EFI/fedora`).
-- F45 packages 3.3.14; upstream is at 3.4.3. Decide whether to use Fedora's or package our own.
+- TODO: own branding (step names are unreadable without it); one ~300 MB EFI partition and Btrfs
+  subvolumes `@root`, `@home`, `@boot` are Fedora's Calamares defaults, revisit.
+- F45 packages 3.3.14, which misreads filesystem names since KPMcore 26.12 (ext4 instead of Btrfs, no
+  fstab entries for subvolumes, probably no swap). We rebuild it with a patch (`packages/calamares/`).
+  Upstream 3.4.3 fixes only the ext4 part; worth reporting.
+- Calamares' `sb-shim` bootloader mode is broken on F45 (also in 3.4.3): bad `efibootmgr` arguments,
+  and it runs `grub2-mkconfig` on the ESP. `forest-live/finalize-boot` sets up UEFI boot instead.
+  Worth reporting upstream.
 - Reference: Nobara (Fedora-based, themed Calamares): `Nobara-Project/calamares` and
   `Nobara-Project/nobara-images` (kickstarts) on GitHub. The public source may lag their ISO (its
   minimum disk is 10.5 GB, the 44 ISO wants 32).
-- Untested: running under Biome.
+- Untested: BIOS boot, encryption, manual partitioning, dual boot, Secure Boot, real hardware.
 
 ### Anaconda WebUI (backup)
 
@@ -66,23 +71,20 @@ Local git repo, no remote yet.
   pulled in). Keep `efi_dir = fedora`.
 - No add-on support yet, so custom pages would mean patching it.
 
-## ISO build tool (recommended 2026-12-24, awaiting confirmation)
+## ISO build (KIWI, decided 2026-12-24)
 
-- **KIWI** (`kiwi-cli`, `kiwi-systemdeps`; F45 has 11.1.31). Fedora retired `fedora-kickstarts`
-  (Dec 2025); its images are now defined in `releng/kiwi-descriptions` on forge.fedoraproject.org
-  (cloned at `misc/fedora-kiwi-descriptions`, use branch `f45`).
-- Plan: a small standalone description of our own, borrowing from Fedora's (`components/liveinstall.xml`,
-  `teams/lxqt.xml`, `config.sh`), not a fork of the whole repo. Drop the Anaconda packages, add
-  `calamares`, Forest and Biome.
-- "Try"/"Install" boot entries: edit our copy of `grub-x86.cfg.iso-template` (plain GRUB config, set
-  by `grub_template=`); add the custom kernel argument to the Install entry.
-- Calamares: Fedora's `unpackfs.conf` expects `sourcefs: ext4` at `/run/rootfsbase`, but Fedora's
-  KIWI images are erofs. Nobara uses `sourcefs: file` (copy from the mounted path); try that first.
-- Live user/autologin: `livesys-scripts` needs a Forest session, or do our own setup.
-- Needs root. Local builds: `kiwi-build` wrapper in Fedora's repo; `--isolated` builds in a VM.
-- Alternatives: `livemedia-creator` (lorax; still packaged, used by Nobara; runs Anaconda to build
-  the image; Fedora no longer maintains kickstarts to base ours on). Image Builder (its Fedora live
-  ISO is a fixed Workstation/Anaconda image type). `livecd-creator` (older still).
+- Run `./build-iso.sh`: builds in the `forest-build` libvirt VM (Fedora 45 cloud image, SELinux
+  permissive, passwordless sudo, SSH key `~/.ssh/forest_testvm`) from the newest local forest/biome
+  RPMs. Output: `out/`. Takes ~5 min; KIWI caches packages in the VM.
+- `iso/forest.kiwi` is the image definition, `iso/config.sh` runs in the image at build time, `iso/root/`
+  is copied into it. Borrowed from Fedora's `releng/kiwi-descriptions` (`misc/fedora-kiwi-descriptions`,
+  branch `f45`); Fedora retired its kickstarts in Dec 2025.
+- The live session is set up by `/var/lib/livesys/livesys-session-extra` (live boots only), and the
+  "Install" entry adds `forest.install` to the kernel command line (`forest-live/session`).
+- First boot re-applies systemd presets, so services must be enabled in `50-forest.preset`, not just
+  with `systemctl enable`.
+- **Local testing only for now**: the image still has Fedora's name and logos. Needs our own
+  release/logos packages before sharing.
 
 ## Packaging gotchas
 
@@ -93,6 +95,9 @@ Local git repo, no remote yet.
   `<ignore>` or `patternType="onlyRequired"`. (Arch installs `optdepends` only on request.)
 
 ## Open questions (TODO)
+
+- Installed system: `sshd` is enabled by Fedora's preset (probably turn off for a desktop); `mcelog`
+  fails to start on unsupported CPUs/VMs (from the `standard` group; drop it).
 
 - Package selection, distro name/logo, default app set, ISO release cadence
   (follow Fedora's ~6 months, or respin in between?), how to structure/host the custom package repo.

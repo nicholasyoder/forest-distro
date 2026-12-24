@@ -1,0 +1,6 @@
+#!/bin/sh
+# "Install" boot entry: Biome with only the installer. Closing it continues to the live desktop.
+if grep -qw forest.install /proc/cmdline; then
+	systemd-cat -t forest-install /usr/bin/biome -s /usr/libexec/forest-live/installer
+fi
+exec /usr/share/forest/startforest-wayland

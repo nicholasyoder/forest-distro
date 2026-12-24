@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Install Forest
+Comment=Install Forest to this computer
+Exec=/usr/libexec/forest-live/installer
+Icon=calamares
+Terminal=false
+Categories=System;

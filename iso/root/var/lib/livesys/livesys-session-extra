@@ -1,0 +1,16 @@
+# Sourced by livesys-main on live boots only. Changes go to the overlay, so they never
+# reach the installed system.
+cat > /etc/sudoers.d/forest-live <<EOF
+liveuser ALL=(ALL) NOPASSWD: ALL
+EOF
+chmod 0440 /etc/sudoers.d/forest-live
+
+cat >> /etc/forest/greetd.toml <<EOF
+
+[initial_session]
+command = "/usr/libexec/forest-live/session"
+user = "liveuser"
+EOF
+
+mkdir -p /home/liveuser/Desktop
+install -m 0755 /usr/share/applications/forest-install.desktop /home/liveuser/Desktop/

@@ -1,0 +1,8 @@
+#!/bin/bash
+# Run by Calamares in the target chroot as the last step before unmounting.
+set -uxo pipefail
+systemctl disable livesys.service livesys-late.service
+dnf -y remove --no-autoremove calamares livesys-scripts dracut-live || rpm -e calamares livesys-scripts dracut-live
+rm -rf /etc/calamares /var/lib/livesys /usr/share/applications/forest-install.desktop /usr/libexec/forest-live
+setfiles -F -e /proc -e /sys -e /dev -e /run /etc/selinux/targeted/contexts/files/file_contexts / || touch /.autorelabel
+exit 0

@@ -1,0 +1,4 @@
+#!/bin/sh
+# Calamares needs root; keep the user's Wayland socket. -E alone drops these under sudo's env_reset.
+export QT_QPA_PLATFORM=wayland QT_QPA_PLATFORMTHEME=forest
+exec sudo --preserve-env=WAYLAND_DISPLAY,XDG_RUNTIME_DIR,XDG_CURRENT_DESKTOP,QT_QPA_PLATFORM,QT_QPA_PLATFORMTHEME /usr/bin/calamares -D6
