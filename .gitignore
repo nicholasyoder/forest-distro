@@ -1,0 +1,4 @@
+# KIWI build output
+/build/
+/out/
+*.iso
