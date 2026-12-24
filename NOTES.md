@@ -51,10 +51,9 @@ Local git repo, no remote yet.
   subvolumes `@root`, `@home`, `@boot` are Fedora's Calamares defaults, revisit.
 - F45 packages 3.3.14, which misreads filesystem names since KPMcore 26.12 (ext4 instead of Btrfs, no
   fstab entries for subvolumes, probably no swap). We rebuild it with a patch (`packages/calamares/`).
-  Upstream 3.4.3 fixes only the ext4 part; worth reporting.
-- Calamares' `sb-shim` bootloader mode is broken on F45 (also in 3.4.3): bad `efibootmgr` arguments,
+  Fixed upstream after 3.4.3 (d6d0b2b0f + 201bcb812, both needed); drop our patch once Fedora has both.
+- Calamares' `sb-shim` bootloader mode is broken on F45 (still in upstream's development branch): bad `efibootmgr` arguments,
   and it runs `grub2-mkconfig` on the ESP. `forest-live/finalize-boot` sets up UEFI boot instead.
-  Worth reporting upstream.
 - Reference: Nobara (Fedora-based, themed Calamares): `Nobara-Project/calamares` and
   `Nobara-Project/nobara-images` (kickstarts) on GitHub. The public source may lag their ISO (its
   minimum disk is 10.5 GB, the 44 ISO wants 32).
@@ -94,10 +93,13 @@ Local git repo, no remote yet.
   default, so check Fedora's `pcmanfm-qt` dep chain too; exclude via KIWI's
   `<ignore>` or `patternType="onlyRequired"`. (Arch installs `optdepends` only on request.)
 
+## Settled
+
+- `sshd` stays enabled on installed systems (Fedora's preset); the user wants SSH on desktops too.
+
 ## Open questions (TODO)
 
-- Installed system: `sshd` is enabled by Fedora's preset (probably turn off for a desktop); `mcelog`
-  fails to start on unsupported CPUs/VMs (from the `standard` group; drop it).
+- Installed system: `mcelog` fails to start on unsupported CPUs/VMs (from the `standard` group; drop it).
 
 - Package selection, distro name/logo, default app set, ISO release cadence
   (follow Fedora's ~6 months, or respin in between?), how to structure/host the custom package repo.
