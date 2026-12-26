@@ -4,7 +4,7 @@
 	<description type="system">
 		<author>Forest</author>
 		<contact>https://github.com/nicholasyoder/forest</contact>
-		<specification>Forest live and install image</specification>
+		<specification>Forest Linux live and install image</specification>
 	</description>
 	<preferences>
 		<version>0.1.0</version>
@@ -14,7 +14,7 @@
 		<timezone>UTC</timezone>
 		<release-version>45</release-version>
 		<!-- zstd builds much faster than Fedora's lzma; switch for releases. -->
-		<type image="iso" publisher="Forest" volid="Forest_Live" application_id="Forest_Live"
+		<type image="iso" publisher="Forest Linux" volid="Forest_Linux_Live" application_id="Forest_Linux_Live"
 			primary="true" flags="dmsquash" filesystem="erofs" erofscompression="zstd,level=3" mediacheck="true"
 			firmware="uefi" efiparttable="gpt" efifatimagesize="30" kernelcmdline="quiet rhgb"
 			fscreateoptions="-Efragments -C 1048576">
@@ -37,8 +37,7 @@
 	</repository>
 	<packages type="bootstrap">
 		<package name="filesystem"/>
-		<!-- TODO: replace with our own release/logos packages before sharing any image. -->
-		<package name="fedora-release"/>
+		<package name="forest-release"/>
 		<package name="grubby"/>
 	</packages>
 	<packages type="image" patternType="plusRecommended">
@@ -67,10 +66,13 @@
 		<package name="zram-generator-defaults"/>
 		<package name="forest"/>
 		<package name="forest-greeter"/>
+		<package name="forest-logos"/>
 		<package name="biome"/>
 		<package name="firefox"/>
 		<ignore name="kernel-*debug*"/>
 		<ignore name="qemu-user-static"/>
+		<ignore name="fedora-release*"/>
+		<ignore name="fedora-logos"/>
 		<!-- Pulled in by pcmanfm-qt's weak deps; adds an LXQt login entry. -->
 		<ignore name="lxqt-session"/>
 	</packages>

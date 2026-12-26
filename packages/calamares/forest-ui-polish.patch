@@ -1,0 +1,62 @@
+From: Forest <noreply@example.com>
+Subject: [PATCH] Polish PartitionLabelsView, SummaryPage, and UsersPage status icons
+
+PartitionLabelsView::drawLabel hardcoded Qt::black, making partition names unreadable on dark
+themes. SummaryPage indented each section body under its heading; align cards flush instead.
+UsersPage passed label->size() instead of pix->size() to defaultPixmap(), stretching the 24x24
+status icons (fixed upstream after 3.3.14).
+---
+diff --git a/src/modules/partition/gui/PartitionLabelsView.cpp b/src/modules/partition/gui/PartitionLabelsView.cpp
+--- a/src/modules/partition/gui/PartitionLabelsView.cpp
++++ b/src/modules/partition/gui/PartitionLabelsView.cpp
+@@ -362,7 +362,7 @@ PartitionLabelsView::drawLabel( QPainter* painter,
+                                 const QPoint& pos,
+                                 bool selected )
+ {
+-    painter->setPen( Qt::black );
++    painter->setPen( palette().text().color() );
+     int vertOffset = 0;
+     int width = 0;
+     for ( const QString& textLine : text )
+@@ -384,7 +384,7 @@ PartitionLabelsView::drawLabel( QPainter* painter,
+         drawSelectionSquare( painter, partitionSquareRect.adjusted( 2, 2, -2, -2 ), color );
+     }
+ 
+-    painter->setPen( Qt::black );
++    painter->setPen( palette().text().color() );
+ }
+ 
+ QModelIndex
+diff --git a/src/modules/summary/SummaryPage.cpp b/src/modules/summary/SummaryPage.cpp
+--- a/src/modules/summary/SummaryPage.cpp
++++ b/src/modules/summary/SummaryPage.cpp
+@@ -85,8 +85,6 @@ createStepWidget( const QString& description, QWidget* innerWidget, const QPale
+     QHBoxLayout* itemBodyLayout = new QHBoxLayout;
+     w->setLayout( itemBodyLayout );
+ 
+-    // Indent the inner box by a bit
+-    itemBodyLayout->addSpacing( Calamares::defaultFontHeight() * 2 );
+     QVBoxLayout* itemBodyCoreLayout = new QVBoxLayout;
+     itemBodyLayout->addLayout( itemBodyCoreLayout );
+     Calamares::unmarginLayout( itemBodyLayout );
+diff --git a/src/modules/users/UsersPage.cpp b/src/modules/users/UsersPage.cpp
+--- a/src/modules/users/UsersPage.cpp
++++ b/src/modules/users/UsersPage.cpp
+@@ -38,7 +38,7 @@ static inline void
+ labelError( QLabel* pix, QLabel* label, Calamares::ImageType icon, const QString& message )
+ {
+     label->setText( message );
+-    pix->setPixmap( Calamares::defaultPixmap( icon, Calamares::Original, label->size() ) );
++    pix->setPixmap( Calamares::defaultPixmap( icon, Calamares::Original, pix->size() ) );
+ }
+ 
+ /** @brief Clear error, set happy pixmap on a label to indicate "ok". */
+@@ -46,7 +46,7 @@ static inline void
+ labelOk( QLabel* pix, QLabel* label )
+ {
+     label->clear();
+-    pix->setPixmap( Calamares::defaultPixmap( Calamares::StatusOk, Calamares::Original, label->size() ) );
++    pix->setPixmap( Calamares::defaultPixmap( Calamares::StatusOk, Calamares::Original, pix->size() ) );
+ }
+ 
+ /** @brief Sets error or ok on a label depending on @p status and @p value

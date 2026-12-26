@@ -1,0 +1,39 @@
+---
+componentName: forest
+
+welcomeStyleCalamares: false
+welcomeExpandingLogo: false
+
+windowExpanding: normal
+windowSize: 860px,560px
+windowPlacement: center
+
+sidebar: qml
+navigation: widget
+
+strings:
+    productName:         "${NAME}"
+    shortProductName:    Forest
+    version:             "${VERSION_ID}"
+    shortVersion:        "${VERSION_ID}"
+    versionedName:       "${PRETTY_NAME}"
+    shortVersionedName:  "Forest ${VERSION_ID}"
+    bootloaderEntryName: "Forest Linux"
+    productUrl:          https://github.com/nicholasyoder/forest
+    supportUrl:          https://github.com/nicholasyoder/forest/issues
+    knownIssuesUrl:      https://github.com/nicholasyoder/forest/issues
+    releaseNotesUrl:     https://github.com/nicholasyoder/forest/releases
+
+images:
+    productIcon:         "forest-linux-emblem.svg"
+    productLogo:         "forest-linux-emblem.svg"
+    productWelcome:      "forest-linux-wordmark-dark.svg"
+
+style:
+    SidebarBackground:        "#161616"
+    SidebarText:              "#b8b8b8"
+    SidebarTextCurrent:       "#ffffff"
+    SidebarBackgroundCurrent: "#64aa64"
+
+slideshow:               "show.qml"
+slideshowAPI:            2

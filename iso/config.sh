@@ -30,3 +30,8 @@ systemctl preset getty@.service kmsconvt@.service || :
 
 systemctl enable greetd.service livesys.service livesys-late.service
 systemctl set-default graphical.target
+
+# Drop Calamares' upstream desktop entry so only "Install Forest" appears in menus.
+rm -f /usr/share/applications/calamares.desktop
+
+plymouth-set-default-theme forest

@@ -1,7 +1,6 @@
 # Distro Research
 
-Scratch notes for eventually building a Linux distro using `forest/` as the desktop shell.
-Local git repo, no remote yet.
+Scratch notes for building the Forest Linux distro using `forest/` as the desktop shell.
 
 ## Base distro
 
@@ -29,6 +28,9 @@ Local git repo, no remote yet.
 
 ## Decided
 
+- **Name & repo (2026-12-26)**: **Forest Linux** (casually "Forest" where unambiguous); planned repo name `forest-distro`.
+- **Versioning (2026-12-26)**: Independent version following the Forest desktop version (e.g. `0.16.0`) in `/etc/os-release` so it matches Forest's Settings → About page. `forest-release` keeps Fedora's base version (`45`) for `system-release(releasever)`, `%fedora` in `macros.dist`, and `/etc/dnf/plugins/copr.conf` so Fedora, RPM Fusion, and COPR repos keep working cleanly.
+- **Branding (2026-12-26)**: Master vector assets in `branding/` (transparent softly-rounded octagon emblem with vibrant green F; integrated `Forest Linux` wordmark in `#2a9433` + Chakra Petch outlined paths; UI surfaces use Forest's `base-dark` QSS palette `#1e1e1e`/`#161616`/`#64aa64`). Don't pair the emblem horizontally next to the wordmark (repeated `F`); use either alone or stacked vertically. Packaged via `packages/forest-release/` and `packages/forest-logos/` (includes the custom `forest` Plymouth `two-step` boot theme: centered emblem, green spinner, bottom wordmark on `#0f0f0f`).
 - **Terminal**: package `qterminal`, configured to use `fonts-jetbrains-mono` as its default font.
 - **Font**: package `fonts-jetbrains-mono`.
 - **TTYs**: plain kernel consoles (`getty@`), not Fedora's default `kmscon`, which was buggy and slow
@@ -45,10 +47,8 @@ Local git repo, no remote yet.
 
 ### Calamares
 
-- Branding: `/usr/share/calamares/branding/<name>/` (`branding.desc`, `stylesheet.qss`, QML
-  slideshow); some pages have QML variants (`welcomeq`, `usersq`, ...). Pages/order in `settings.conf`.
-- TODO: own branding (step names are unreadable without it); one ~300 MB EFI partition and Btrfs
-  subvolumes `@root`, `@home`, `@boot` are Fedora's Calamares defaults, revisit.
+- Branding: `/usr/share/calamares/branding/forest/` (`branding.desc`, Forest Dark `stylesheet.qss`,
+  `show.qml`). Revisit Fedora's default ~300 MB EFI partition and Btrfs subvolumes `@root`, `@home`, `@boot`.
 - F45 packages 3.3.14, which misreads filesystem names since KPMcore 26.12 (ext4 instead of Btrfs, no
   fstab entries for subvolumes, probably no swap). We rebuild it with a patch (`packages/calamares/`).
   Fixed upstream after 3.4.3 (d6d0b2b0f + 201bcb812, both needed); drop our patch once Fedora has both.
@@ -82,8 +82,7 @@ Local git repo, no remote yet.
   "Install" entry adds `forest.install` to the kernel command line (`forest-live/session`).
 - First boot re-applies systemd presets, so services must be enabled in `50-forest.preset`, not just
   with `systemctl enable`.
-- **Local testing only for now**: the image still has Fedora's name and logos. Needs our own
-  release/logos packages before sharing.
+- Uses `forest-release` and `forest-logos` instead of Fedora's release/logos packages.
 
 ## Packaging gotchas
 
@@ -101,5 +100,4 @@ Local git repo, no remote yet.
 
 - Installed system: `mcelog` fails to start on unsupported CPUs/VMs (from the `standard` group; drop it).
 
-- Package selection, distro name/logo, default app set, ISO release cadence
-  (follow Fedora's ~6 months, or respin in between?), how to structure/host the custom package repo.
+- Default wallpaper, package selection, default app set, how to structure/host the custom package repo.

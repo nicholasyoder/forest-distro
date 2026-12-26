@@ -1,0 +1,116 @@
+/* Forest Dark / Round-Dark polish for Calamares.
+   Native Fusion widgets (QLineEdit, QComboBox, QPushButton, etc.) inherit the Forest
+   Round-Dark palette directly from QT_QPA_PLATFORMTHEME=forest, matching Forest Settings. */
+
+QCheckBox,
+QRadioButton {
+    spacing: 8px;
+}
+
+QCheckBox::indicator {
+    width: 15px;
+    height: 15px;
+    background-color: #161616;
+    border: 1px solid #787878;
+    border-radius: 3px;
+}
+
+QCheckBox::indicator:hover {
+    border-color: #64aa64;
+}
+
+QCheckBox::indicator:checked {
+    background-color: #64aa64;
+    border: 1px solid #64aa64;
+    image: url(/usr/share/calamares/branding/forest/check.svg);
+}
+
+QCheckBox::indicator:disabled {
+    background-color: #242424;
+    border-color: #464646;
+}
+
+QRadioButton::indicator {
+    width: 15px;
+    height: 15px;
+    background-color: #161616;
+    border: 1px solid #787878;
+    border-radius: 8px;
+}
+
+QRadioButton::indicator:hover {
+    border-color: #64aa64;
+}
+
+QRadioButton::indicator:checked {
+    background-color: #64aa64;
+    border: 1px solid #64aa64;
+    image: url(/usr/share/calamares/branding/forest/radio-dot.svg);
+}
+
+QRadioButton::indicator:disabled {
+    background-color: #242424;
+    border-color: #464646;
+}
+
+/* Partitions options container: darker secondary card matching #settingsRow. */
+#m_itemsScrollArea {
+    background-color: #161616;
+    border: 1px solid #282828;
+    border-radius: 3px;
+    padding: 6px 8px;
+}
+
+#m_itemsScrollArea > QWidget > QWidget,
+#m_itemsScrollArea #scrollAreaWidgetContents {
+    background-color: transparent;
+}
+
+/* Summary page cards. */
+#summaryStep QScrollArea {
+    background-color: transparent;
+    border: none;
+}
+
+#summaryTitle {
+    margin-bottom: 10px;
+    color: #b8b8b8;
+}
+
+#summaryItemTitle {
+    font-size: 13pt;
+    font-weight: 600;
+    color: #e6e6e6;
+    margin-top: 4px;
+}
+
+#summaryItemBody {
+    background-color: #161616;
+    border: 1px solid #282828;
+    border-radius: 3px;
+    padding: 12px 14px;
+    color: #d0d0d0;
+}
+
+/* Remove Fusion's uneven 3D tab-pane bevel around the install slideshow / log view. */
+#slideshow QTabWidget::pane {
+    border: none;
+}
+
+QScrollBar:vertical {
+    background: transparent;
+    width: 10px;
+    margin: 0;
+}
+
+QScrollBar::handle:vertical {
+    background: #787878;
+    border-radius: 2px;
+    margin: 2px 2px 2px 0px;
+    min-height: 20px;
+}
+
+QScrollBar::add-line:vertical,
+QScrollBar::sub-line:vertical {
+    height: 0;
+}

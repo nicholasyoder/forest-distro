@@ -22,17 +22,24 @@ done
 run() { ssh "${ssh_opts[@]}" "$ip" "$@"; }
 
 newest() { ls "$root/$1/rpmbuild/RPMS/x86_64/$2"-[0-9]*.rpm | sort -V | tail -1; }
-rpms=("$(newest forest forest)" "$(newest forest forest-greeter)" "$(newest biome biome)")
-printf 'Using %s\n' "${rpms[@]##*/}"
+forest_rpm="$(newest forest forest)"
+forest_ver="$(rpm -qp --qf '%{VERSION}' "$forest_rpm")"
+rpms=("$forest_rpm" "$(newest forest forest-greeter)" "$(newest biome biome)")
+printf 'Building Forest Linux %s with:\n' "$forest_ver"
+printf '  %s\n' "${rpms[@]##*/}"
 
 # Mounts left by an aborted build would make rm reach into the VM's own /dev, /proc.
 run '! grep -q /srv/forest-iso /proc/mounts' || { echo "Stale mounts in $vm; reboot it" >&2; exit 1; }
 run 'sudo rm -rf /srv/forest-iso && sudo mkdir -p /srv/forest-iso/repo'
 rsync -a --chown=root:root --rsync-path='sudo rsync' -e "ssh ${ssh_opts[*]}" "$here/iso/" "$ip:/srv/forest-iso/desc/"
 rsync -a --chown=root:root --rsync-path='sudo rsync' -e "ssh ${ssh_opts[*]}" "${rpms[@]}" "$ip:/srv/forest-iso/repo/"
-# Our patched Calamares; delete ~/calamares-rpms in the VM to rebuild it.
+# Our branding packages and patched Calamares (auto-rebuilds when packages/calamares/ changes).
+rsync -a --delete -e "ssh ${ssh_opts[*]}" "$here/branding/" "$ip:branding/"
 rsync -a --delete -e "ssh ${ssh_opts[*]}" "$here/packages/" "$ip:packages/"
-run '[ -d calamares-rpms ] || packages/calamares/build.sh > calamares.log 2>&1' || { run 'tail -30 calamares.log'; exit 1; }
+run "packages/forest-release/build.sh '$forest_ver' && packages/forest-logos/build.sh ~/branding"
+run 'sudo cp ~/forest-branding-rpms/*.rpm /srv/forest-iso/repo/'
+cal_hash="$(sha256sum "$here"/packages/calamares/* | sha256sum | cut -d' ' -f1)"
+run "[ \"\$(cat calamares-rpms/.stamp 2>/dev/null)\" = '$cal_hash' ] || (packages/calamares/build.sh > calamares.log 2>&1 && printf '%s\n' '$cal_hash' > calamares-rpms/.stamp)" || { run 'tail -30 calamares.log'; exit 1; }
 run 'sudo cp calamares-rpms/*.rpm /srv/forest-iso/repo/'
 status=0
 run 'sudo createrepo_c -q /srv/forest-iso/repo && sudo kiwi-ng --debug --kiwi-file=forest.kiwi system build \
