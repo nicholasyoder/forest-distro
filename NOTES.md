@@ -31,6 +31,7 @@ Scratch notes for building the Forest Linux distro using `forest/` as the deskto
 - **Name & repo (2026-12-26)**: **Forest Linux** (casually "Forest" where unambiguous); planned repo name `forest-distro`.
 - **Versioning (2026-12-26)**: Independent version following the Forest desktop version (e.g. `0.16.0`) in `/etc/os-release` so it matches Forest's Settings → About page. `forest-release` keeps Fedora's base version (`45`) for `system-release(releasever)`, `%fedora` in `macros.dist`, and `/etc/dnf/plugins/copr.conf` so Fedora, RPM Fusion, and COPR repos keep working cleanly.
 - **Branding (2026-12-26)**: Master vector assets in `branding/` (transparent softly-rounded octagon emblem with vibrant green F; integrated `Forest Linux` wordmark in `#2a9433` + Chakra Petch outlined paths; UI surfaces use Forest's `base-dark` QSS palette `#1e1e1e`/`#161616`/`#64aa64`). Don't pair the emblem horizontally next to the wordmark (repeated `F`); use either alone or stacked vertically. Packaged via `packages/forest-release/` and `packages/forest-logos/` (includes the custom `forest` Plymouth `two-step` boot theme: centered emblem, green spinner, bottom wordmark on `#0f0f0f`).
+- **Default wallpaper (2026-12-26)**: Uses `forest`'s built-in abstract SVG default (`/usr/share/wallpapers/forest/forest.svg`, rendered in 16-bit with dithering in `forest` to avoid dark-gradient banding). No distro-specific photo wallpaper for now; if we add optional/distro wallpapers later, ship them in a separate `forest-backgrounds` package under `/usr/share/wallpapers/forest/` with a `CREDITS` file (e.g. Wikimedia Commons CC BY 2.0/CC0 photos) and optional default override.
 - **Terminal**: package `qterminal`, configured to use `fonts-jetbrains-mono` as its default font.
 - **Font**: package `fonts-jetbrains-mono`.
 - **TTYs**: plain kernel consoles (`getty@`), not Fedora's default `kmscon`, which was buggy and slow
@@ -82,7 +83,7 @@ Scratch notes for building the Forest Linux distro using `forest/` as the deskto
   "Install" entry adds `forest.install` to the kernel command line (`forest-live/session`).
 - First boot re-applies systemd presets, so services must be enabled in `50-forest.preset`, not just
   with `systemctl enable`.
-- Uses `forest-release` and `forest-logos` instead of Fedora's release/logos packages.
+- Uses `forest-release`, `forest-logos`, and `forest-defaults` instead of Fedora's release/logos packages. See `PACKAGES.md` for the full package set and distro defaults.
 
 ## Packaging gotchas
 
@@ -98,6 +99,4 @@ Scratch notes for building the Forest Linux distro using `forest/` as the deskto
 
 ## Open questions (TODO)
 
-- Installed system: `mcelog` fails to start on unsupported CPUs/VMs (from the `standard` group; drop it).
-
-- Default wallpaper, package selection, default app set, how to structure/host the custom package repo.
+- How to structure/host the custom package repo.

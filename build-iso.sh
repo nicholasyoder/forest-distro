@@ -36,7 +36,7 @@ rsync -a --chown=root:root --rsync-path='sudo rsync' -e "ssh ${ssh_opts[*]}" "${
 # Our branding packages and patched Calamares (auto-rebuilds when packages/calamares/ changes).
 rsync -a --delete -e "ssh ${ssh_opts[*]}" "$here/branding/" "$ip:branding/"
 rsync -a --delete -e "ssh ${ssh_opts[*]}" "$here/packages/" "$ip:packages/"
-run "packages/forest-release/build.sh '$forest_ver' && packages/forest-logos/build.sh ~/branding"
+run "packages/forest-release/build.sh '$forest_ver' && packages/forest-logos/build.sh ~/branding && packages/forest-defaults/build.sh"
 run 'sudo cp ~/forest-branding-rpms/*.rpm /srv/forest-iso/repo/'
 cal_hash="$(sha256sum "$here"/packages/calamares/* | sha256sum | cut -d' ' -f1)"
 run "[ \"\$(cat calamares-rpms/.stamp 2>/dev/null)\" = '$cal_hash' ] || (packages/calamares/build.sh > calamares.log 2>&1 && printf '%s\n' '$cal_hash' > calamares-rpms/.stamp)" || { run 'tail -30 calamares.log'; exit 1; }

@@ -1,6 +1,6 @@
 # Forest Linux — Package Selection & Distro Defaults
 
-Draft specification for the packages, repositories, and system-level app defaults shipped in the Forest Linux ISO. Review and finalize before wiring into `iso/forest.kiwi`, `iso/config.sh`, and packaging.
+Specification of the packages, repositories, and system-level app defaults shipped in the Forest Linux ISO (`iso/forest.kiwi`, `packages/forest-defaults/`, and `build-iso.sh`).
 
 ## Already Included (Baseline)
 
@@ -53,9 +53,9 @@ Gaps not covered directly by Forest applets/settings:
 - **RPM Fusion (Free & Nonfree):**
   - Install `rpmfusion-free-release` and `rpmfusion-nonfree-release` (matching Fedora base releasever `45`) so codecs and nonfree multimedia/firmware packages stay updated.
   - Swap/add full multimedia codecs:
-    - `ffmpeg` (replaces `ffmpeg-free`)
-    - `libavcodec-freeworld` / `gstreamer1-plugins-ugly` / `gstreamer1-plugins-bad-freeworld`
-    - Hardware video decode: `mesa-va-drivers-freeworld`, `mesa-vdpau-drivers-freeworld`, `intel-media-driver` (verify exact F45 package names and conflicts during KIWI build)
+    - `ffmpeg` (replaces `ffmpeg-free` via `<ignore name="ffmpeg-free"/>`; pulls `ffmpeg-libs`, which replaces `libav*-free` and provides `libavcodec-freeworld`)
+    - `gstreamer1-plugins-ugly`, `gstreamer1-plugins-bad-freeworld`
+    - Hardware video decode: `mesa-va-drivers-freeworld` (Mesa 26 on F45 obsoletes `mesa-vdpau-drivers-freeworld`), `intel-media-driver` (replaces `libva-intel-media-driver` via `<ignore name="libva-intel-media-driver"/>`)
 
 ---
 
@@ -76,7 +76,7 @@ Also ship `/etc/yum.repos.d/brave-browser.repo` (enabled, GPG-checked) so Brave 
 ### 2. LibreOffice Start Center Menu Entry & Backend
 - **Backend:** Keep Fedora's default `libreoffice-gtk3` (pulled in automatically via `Supplements: (libreoffice-core and gtk3)` — same as the dev host). Runs natively on Wayland and picks up Forest's synced GTK theme; avoids pulling KDE Frameworks (`libreoffice-kf6`, which also isn't auto-selected under `XDG_CURRENT_DESKTOP=Forest`).
 - **Start Center entry:** Fedora's `/usr/share/applications/libreoffice-startcenter.desktop` sets `NoDisplay=true`, and editing `/usr/share/applications/` directly gets reverted on every `libreoffice-core` update.
-  - Ship an override with `NoDisplay=false` under a dedicated XDG data dir (`/usr/share/forest-defaults/applications/libreoffice-startcenter.desktop`), prepended to `XDG_DATA_DIRS` (before `/usr/share`) via `environment.d` / `profile.d` (verifying `startforest-wayland` inherits it under `greetd`). Keeping the exact `libreoffice-startcenter.desktop` ID preserves window-to-launcher matching in Forest's `AppIndex` and avoids shipping `/usr/local/` paths in an RPM.
+  - Ship an override with `NoDisplay=false` (and `TryExec=libreoffice`) under a dedicated XDG data dir (`/usr/share/forest-defaults/applications/libreoffice-startcenter.desktop`), prepended to `XDG_DATA_DIRS` (before `/usr/share`) via `/etc/profile.d/forest-defaults.sh` and `/usr/lib/environment.d/50-forest-defaults.conf`. Keeping the exact `libreoffice-startcenter.desktop` ID preserves window-to-launcher matching in Forest's `AppIndex` and avoids shipping `/usr/local/` paths in an RPM.
 
 ### 3. QTerminal Defaults
 Ship `/etc/xdg/qterminal.org/qterminal.ini` as a system-wide `QSettings` fallback (applies to `liveuser` and all new users while still allowing per-user overrides in `~/.config/qterminal.org/qterminal.ini`):
@@ -111,9 +111,3 @@ colorScheme=Linux
 
 - **Software center / PackageKit GUI:** Skipped for now — planned custom Forest app center built on PackageKit (tracked in Forest's roadmap).
 - **Flatpak / Flathub:** Skipped for now; revisit later if needed (note: PackageKit only handles native RPM/DNF packages; Flatpak would need separate `libflatpak` integration).
-
-## Implementation Notes (Verify When Building)
-
-- Confirm exact Fedora 45 RPM Fusion free/nonfree codec package names and any `ffmpeg-free` / `mesa-va-drivers` conflict handling in KIWI (`forest.kiwi`).
-- Verify `XDG_DATA_DIRS` inheritance under `greetd` → `startforest-wayland` so `/usr/share/forest-defaults/applications/libreoffice-startcenter.desktop` is picked up by Forest's `AppIndex`.
-- Verify `nm-applet` and `blueman-applet` autostart cleanly in Forest's session (`forest-session` runs XDG autostart entries) and appear in the `systray` applet.

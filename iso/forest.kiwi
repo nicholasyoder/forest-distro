@@ -31,6 +31,31 @@
 			<signing key="file:///usr/share/distribution-gpg-keys/fedora/RPM-GPG-KEY-fedora-$releasever-primary"/>
 		</source>
 	</repository>
+	<repository type="rpm-md" alias="rpmfusion-free" sourcetype="metalink" package_gpgcheck="true">
+		<source path="https://mirrors.rpmfusion.org/metalink?repo=free-fedora-$releasever&amp;arch=$basearch">
+			<signing key="file:///usr/share/distribution-gpg-keys/rpmfusion/RPM-GPG-KEY-rpmfusion-free-fedora-$releasever"/>
+		</source>
+	</repository>
+	<repository type="rpm-md" alias="rpmfusion-free-updates" sourcetype="metalink" package_gpgcheck="true">
+		<source path="https://mirrors.rpmfusion.org/metalink?repo=free-fedora-updates-released-$releasever&amp;arch=$basearch">
+			<signing key="file:///usr/share/distribution-gpg-keys/rpmfusion/RPM-GPG-KEY-rpmfusion-free-fedora-$releasever"/>
+		</source>
+	</repository>
+	<repository type="rpm-md" alias="rpmfusion-nonfree" sourcetype="metalink" package_gpgcheck="true">
+		<source path="https://mirrors.rpmfusion.org/metalink?repo=nonfree-fedora-$releasever&amp;arch=$basearch">
+			<signing key="file:///usr/share/distribution-gpg-keys/rpmfusion/RPM-GPG-KEY-rpmfusion-nonfree-fedora-$releasever"/>
+		</source>
+	</repository>
+	<repository type="rpm-md" alias="rpmfusion-nonfree-updates" sourcetype="metalink" package_gpgcheck="true">
+		<source path="https://mirrors.rpmfusion.org/metalink?repo=nonfree-fedora-updates-released-$releasever&amp;arch=$basearch">
+			<signing key="file:///usr/share/distribution-gpg-keys/rpmfusion/RPM-GPG-KEY-rpmfusion-nonfree-fedora-$releasever"/>
+		</source>
+	</repository>
+	<repository type="rpm-md" alias="brave-browser" package_gpgcheck="true">
+		<source path="https://brave-browser-rpm-release.s3.brave.com/$basearch">
+			<signing key="https://brave-browser-rpm-release.s3.brave.com/brave-core.asc"/>
+		</source>
+	</repository>
 	<!-- Locally built forest/biome RPMs, put here by build-iso.sh. -->
 	<repository type="rpm-md" alias="forest-local" package_gpgcheck="false" repository_gpgcheck="false">
 		<source path="dir:///srv/forest-iso/repo"/>
@@ -47,6 +72,7 @@
 		<namedCollection name="base-graphical"/>
 		<namedCollection name="fonts"/>
 		<namedCollection name="multimedia"/>
+		<namedCollection name="printing"/>
 		<namedCollection name="networkmanager-submodules"/>
 		<namedCollection name="guest-desktop-agents"/>
 		<package name="grub2-efi-x64"/>
@@ -67,14 +93,46 @@
 		<package name="forest"/>
 		<package name="forest-greeter"/>
 		<package name="forest-logos"/>
+		<package name="forest-defaults"/>
 		<package name="biome"/>
-		<package name="firefox"/>
+		<!-- Default applications -->
+		<package name="brave-browser"/>
+		<package name="libreoffice"/>
+		<package name="featherpad"/>
+		<package name="lximage-qt"/>
+		<package name="lxqt-archiver"/>
+		<package name="evince"/>
+		<package name="galculator"/>
+		<package name="mpv"/>
+		<package name="qps"/>
+		<package name="gnome-disk-utility"/>
+		<package name="baobab"/>
+		<!-- Desktop plumbing & hardware support -->
+		<package name="network-manager-applet"/>
+		<package name="blueman"/>
+		<package name="pavucontrol-qt"/>
+		<package name="system-config-printer"/>
+		<package name="cups-pk-helper"/>
+		<package name="firewall-config"/>
+		<!-- RPM Fusion repos & multimedia codecs -->
+		<package name="rpmfusion-free-release"/>
+		<package name="rpmfusion-nonfree-release"/>
+		<package name="ffmpeg"/>
+		<package name="gstreamer1-plugins-ugly"/>
+		<package name="gstreamer1-plugins-bad-freeworld"/>
+		<package name="mesa-va-drivers-freeworld"/>
+		<package name="intel-media-driver"/>
 		<ignore name="kernel-*debug*"/>
 		<ignore name="qemu-user-static"/>
 		<ignore name="fedora-release*"/>
 		<ignore name="fedora-logos"/>
 		<!-- Pulled in by pcmanfm-qt's weak deps; adds an LXQt login entry. -->
 		<ignore name="lxqt-session"/>
+		<!-- Legacy x86 MCE daemon from standard; fails on VMs and unsupported CPUs. -->
+		<ignore name="mcelog"/>
+		<!-- Replaced by RPM Fusion's ffmpeg and intel-media-driver. -->
+		<ignore name="ffmpeg-free"/>
+		<ignore name="libva-intel-media-driver"/>
 	</packages>
 	<packages type="iso" patternType="plusRecommended">
 		<file name="iso-esp-excludes.yaml" target="image/exclude_files_efifatimage.yaml"/>
